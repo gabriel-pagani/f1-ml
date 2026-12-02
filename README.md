@@ -21,5 +21,5 @@ Cada etapa vira um notebook numerado em `notebooks/`.
 - [x] 3. Tabela de treino: uma linha por piloto por corrida, com as features e o alvo (pódio 1/0), usando só informação disponível antes da largada (`02_tabela_treino`)
 - [x] 4. Baseline sem ML: "quem larga no top 3 vai ao pódio" (`03_baseline`)
 - [x] 5. Modelos: Regressão Logística e Random Forest (`04_modelos`)
-- [ ] 6. Avaliação com divisão por tempo (treino 2014–2023, teste 2024–2025): acurácia, precisão e recall, comparando com a baseline. No fim, um exame final com a temporada de 2026, coletada à parte e nunca usada antes
+- [ ] 6. Avaliação com divisão por tempo (treino 2014–2023, teste 2024–2025): acurácia, precisão e recall, comparando com a baseline (`05_avaliacao`: validação temporal e calibração feitas). No fim, um exame final com a temporada de 2026, coletada à parte e nunca usada antes
 - [ ] 7. Melhorias: novas features, LightGBM/XGBoost, SHAP e um script de previsão para o fim de semana do GP
