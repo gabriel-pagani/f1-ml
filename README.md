@@ -12,6 +12,19 @@ python3 -m venv .venv
 .venv/bin/jupyter lab notebooks/
 ```
 
+## Previsão do fim de semana
+
+Depois da classificação (a Jolpica leva algumas horas para publicar), com os dados de `data/` já gerados pelos notebooks 01 e 02:
+
+```bash
+.venv/bin/python prever.py              # próximo GP da temporada atual
+.venv/bin/python prever.py 2026 22      # um GP específico: temporada e rodada
+.venv/bin/python test_prever.py         # confere que o script calcula as features igual ao notebook 02
+```
+
+O script mostra a chance de pódio de cada piloto e os dois fatores que mais pesaram (SHAP). O grid usado é a posição na
+classificação, sem as punições de grid.
+
 ## Roteiro
 
 Cada etapa vira um notebook numerado em `notebooks/`.
