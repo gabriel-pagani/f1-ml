@@ -4,6 +4,9 @@ Uso:
     .venv/bin/python prever.py                 # próximo GP da temporada atual
     .venv/bin/python prever.py 2026 22         # um GP específico (temporada, rodada)
 
+Num notebook (ex.: Kaggle), colando o arquivo numa célula: entre antes na pasta que tem data/
+(os.chdir) e, para escolher o GP, chame main(2026, 22) numa célula seguinte.
+
 O que ele faz:
     1. lê o histórico 2014–2025 de data/ (gerado pelo notebook 01_coleta);
     2. baixa da Jolpica a temporada escolhida até a corrida anterior e a classificação do GP;
@@ -27,7 +30,9 @@ from sklearn.ensemble import RandomForestClassifier
 from sklearn.impute import SimpleImputer
 from sklearn.pipeline import make_pipeline
 
-PASTA = Path(__file__).parent
+# Pasta do projeto: a do próprio arquivo. Colado numa célula de notebook, __file__ não existe,
+# e aí vale a pasta atual (os.chdir para a pasta que tem data/).
+PASTA = Path(__file__).parent if '__file__' in globals() else Path.cwd()
 PASTA_DADOS = PASTA / 'data'
 ULTIMA_TEMPORADA_TREINO = 2025
 
@@ -119,9 +124,9 @@ def proximo_gp(ano):
 
 
 # ---------------------------------------------------------------------------
-def main():
-    ano = int(sys.argv[1]) if len(sys.argv) > 1 else date.today().year
-    rodada = int(sys.argv[2]) if len(sys.argv) > 2 else proximo_gp(ano)
+def main(ano=None, rodada=None):
+    ano = ano or date.today().year
+    rodada = rodada or proximo_gp(ano)
     if ano <= ULTIMA_TEMPORADA_TREINO:
         sys.exit(f'{ano} faz parte do treino; o script serve para GPs depois de {ULTIMA_TEMPORADA_TREINO}.')
 
@@ -183,4 +188,6 @@ def main():
 
 
 if __name__ == '__main__':
-    main()
+    # Números da linha de comando (prever.py 2026 22). Num notebook, sys.argv traz argumentos do
+    # Jupyter (como '-f kernel.json'); como não são números, ficam de fora.
+    main(*[int(a) for a in sys.argv[1:] if a.isdigit()])
