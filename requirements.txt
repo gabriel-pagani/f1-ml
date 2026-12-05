@@ -6,4 +6,5 @@ fastf1          # baixa os dados da F1 (usa a API Jolpica-F1)
 matplotlib      # gráficos
 seaborn         # gráficos estatísticos mais bonitos, em cima do matplotlib
 scikit-learn    # modelos de ML clássicos e métricas de avaliação
-# Na etapa 7 entram: lightgbm (ou xgboost) e shap
+shap            # explica cada previsão: quanto cada feature empurrou a probabilidade
+# Mais adiante na etapa 7: lightgbm (ou xgboost)
