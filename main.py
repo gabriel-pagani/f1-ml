@@ -11,7 +11,13 @@ BASE_DIR = Path(__file__).resolve().parent
 
 
 def main():
-    print(f1.get_event_schedule(2026).to_csv(BASE_DIR / 'data'))
+    event_schedule = f1.get_event_schedule(2026)
+    event_schedule.to_sql(
+        name='event_schedule', 
+        con='sqlite:///data/event_schedule.db',
+        if_exists='replace',
+        index=False
+    )
 
 
 if __name__ == '__main__':
