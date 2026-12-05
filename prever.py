@@ -108,6 +108,9 @@ def baixar(metodo, **filtros):
     for offset in range(0, primeira.total_results, 100):
         pagina = primeira if offset == 0 else pedir(metodo, limit=100, offset=offset, **filtros)
         for (_, corrida), resultados in zip(pagina.description.iterrows(), pagina.content):
+            # Colunas totalmente vazias (ex.: Q3 de quem caiu no Q1) saem antes de juntar: o pandas avisa
+            # que vai mudar o tratamento delas no concat. Depois de juntar, elas voltam como vazias.
+            resultados = resultados.dropna(axis=1, how='all')
             tabelas.append(resultados.assign(season=corrida['season'], round=corrida['round'],
                                              raceName=corrida['raceName'], raceDate=corrida['raceDate'],
                                              circuitId=corrida['circuitId']))
@@ -115,29 +118,35 @@ def baixar(metodo, **filtros):
 
 
 def proximo_gp(ano):
-    """Rodada do primeiro GP da temporada cuja corrida ainda não aconteceu."""
+    """Rodada do primeiro GP da temporada cuja corrida ainda não aconteceu (None se a temporada acabou)."""
     calendario = fastf1.get_event_schedule(ano, include_testing=False)
     futuros = calendario[calendario['EventDate'].dt.date >= date.today()]
-    if futuros.empty:
-        sys.exit(f'A temporada {ano} já terminou. Passe a temporada e a rodada: prever.py {ano} <rodada>')
-    return int(futuros.iloc[0]['RoundNumber'])
+    return None if futuros.empty else int(futuros.iloc[0]['RoundNumber'])
 
 
 # ---------------------------------------------------------------------------
+# Quando não dá para prever, main() só imprime o motivo e volta (em vez de sys.exit), para não aparecer
+# como erro vermelho num notebook.
 def main(ano=None, rodada=None):
     ano = ano or date.today().year
-    rodada = rodada or proximo_gp(ano)
     if ano <= ULTIMA_TEMPORADA_TREINO:
-        sys.exit(f'{ano} faz parte do treino; o script serve para GPs depois de {ULTIMA_TEMPORADA_TREINO}.')
+        print(f'{ano} faz parte do treino; o script serve para GPs depois de {ULTIMA_TEMPORADA_TREINO}.')
+        return
 
     (PASTA / 'cache').mkdir(exist_ok=True)   # o FastF1 exige que a pasta já exista (num clone novo, não existe)
     fastf1.Cache.configure(cache_dir=PASTA / 'cache')
     fastf1.set_log_level('ERROR')
     ergast = Ergast()
 
+    rodada = rodada or proximo_gp(ano)
+    if rodada is None:
+        print(f'A temporada {ano} já terminou. Escolha a rodada: prever.py {ano} <rodada> ou main({ano}, <rodada>).')
+        return
+
     arquivos = [PASTA_DADOS / 'corridas.csv', PASTA_DADOS / 'classificacao.csv']
     if not all(a.exists() for a in arquivos):
-        sys.exit('Faltam os dados históricos em data/. Rode antes o notebook 01_coleta.')
+        print(f'Faltam os dados históricos em {PASTA_DADOS}. Rode antes o notebook 01_coleta.')
+        return
     corridas = pd.read_csv(arquivos[0], parse_dates=['raceDate'])
     classificacao = pd.read_csv(arquivos[1])
 
@@ -148,8 +157,9 @@ def main(ano=None, rodada=None):
     quali_ano = baixar(ergast.get_qualifying_results, season=ano)
     quali_gp = quali_ano[quali_ano['round'] == rodada] if not quali_ano.empty else quali_ano
     if quali_gp.empty:
-        sys.exit(f'A classificação de {ano}, rodada {rodada}, ainda não está na Jolpica. '
-                 'Ela costuma aparecer algumas horas depois da sessão.')
+        print(f'A classificação de {ano}, rodada {rodada}, ainda não está na Jolpica. '
+              'Ela costuma aparecer algumas horas depois da sessão.')
+        return
 
     # O GP a prever entra como linhas sem resultado. O grid oficial só sai perto da largada, então usamos
     # a posição na classificação.
