@@ -14,10 +14,14 @@ f1.Cache.configure(cache_dir=(BASE_DIR / 'cache'))
 
 
 def main():
-    event_schedule = f1.get_event_schedule(2026)
+    event_schedule = f1.get_event_schedule(
+        year=2026,
+        include_testing=False
+    )
+
     event_schedule.to_sql(
-        name='event_schedule', 
-        con='sqlite:///data/event_schedule.db',
+        name='event_schedule',
+        con='sqlite:///data/event_schedule.sqlite',
         if_exists='replace',
         index=False
     )
