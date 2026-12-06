@@ -9,6 +9,9 @@ from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent
 
+f1.Cache.configure(cache_dir=(BASE_DIR / 'cache'))
+# f1.Cache.offline_mode(True)
+
 
 def main():
     event_schedule = f1.get_event_schedule(2026)
